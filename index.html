@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>病理学切片与大体标本互动复习包（考前冲刺版）</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-soft: #f1efe9;
+    --border: #e5e2d9;
+    --text: #1c1917;
+    --muted: #57534e;
+    --accent: #9f1239;
+    --accent-soft: #fff1f2;
+    --accent-border: #fecdd3;
+    --indigo: #3730a3;
+    --indigo-soft: #eef2ff;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(28,25,23,.06), 0 4px 14px rgba(28,25,23,.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1180px; margin: 0 auto; padding: 14px 20px 0;
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .brand h1 {
+    margin: 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand p { margin: 2px 0 0; font-size: .83rem; color: var(--muted); }
+  .pill-badge {
+    font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+  }
+  .stats-bar {
+    display: flex; align-items: center; gap: 14px; font-size: .84rem;
+  }
+  .stat-chip {
+    background: var(--surface-soft); padding: 5px 11px; border-radius: 999px; font-weight: 600;
+  }
+  .stat-chip.ok { background: var(--green-soft); color: var(--green); }
+  .stat-chip.warn { background: var(--amber-soft); color: var(--amber); }
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; cursor: pointer;
+    padding: 10px 16px; font-size: .92rem; font-weight: 600; color: var(--muted);
+    border-bottom: 2.5px solid transparent; transition: .15s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; background: var(--surface); padding: 12px 14px;
+    border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; font-size: .84rem; font-weight: 600; cursor: pointer; transition: .15s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-box {
+    padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: .88rem; min-width: 210px; outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card.mastered { border-color: #bbf7d0; }
+  .card.wrong { border-color: #fde68a; }
+  .card-media {
+    position: relative; background: #18181b; height: 210px; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: zoom-in;
+  }
+  .card-media img {
+    width: 100%; height: 100%; object-fit: cover; transition: transform .25s;
+  }
+  .card-media:hover img { transform: scale(1.03); }
+  .media-tag {
+    position: absolute; top: 10px; left: 10px; font-size: .74rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px; background: rgba(24,24,27,.78); color: #fff;
+  }
+  .media-count {
+    position: absolute; bottom: 8px; right: 8px; font-size: .74rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 6px; background: rgba(24,24,27,.75); color: #fff;
+  }
+  .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { margin: 0; font-size: 1.03rem; font-weight: 700; }
+  .cue {
+    font-size: .85rem; padding: 6px 10px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .blur-mode .hideable {
+    filter: blur(7px); user-select: none; cursor: pointer; transition: filter .2s;
+  }
+  .blur-mode .card.revealed .hideable { filter: none; }
+  .points { margin: 0; padding-left: 18px; font-size: .87rem; color: var(--text); }
+  .points li { margin-bottom: 4px; }
+  .extra { font-size: .82rem; color: var(--muted); background: var(--surface-soft); padding: 7px 10px; border-radius: 8px; }
+  .card-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 16px; border-top: 1px solid var(--border); background: #fcfbf9; font-size: .8rem; color: var(--muted);
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: .82rem; font-weight: 600; cursor: pointer; transition: .15s;
+  }
+  .btn:hover { border-color: var(--text); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #881337; }
+  .btn-ok { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+  .btn-warn { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+
+  /* Quiz mode */
+  .quiz-wrap {
+    max-width: 820px; margin: 0 auto; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .quiz-top {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: #fcfbf9;
+  }
+  .quiz-stage { padding: 20px; text-align: center; }
+  .quiz-img-box {
+    background: #111; border-radius: 12px; overflow: hidden; max-height: 430px;
+    display: flex; align-items: center; justify-content: center; cursor: zoom-in; margin-bottom: 14px;
+  }
+  .quiz-img-box img { max-width: 100%; max-height: 430px; object-fit: contain; }
+  .quiz-thumbs { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .quiz-thumbs img {
+    width: 64px; height: 48px; object-fit: cover; border-radius: 6px; cursor: pointer;
+    border: 2px solid transparent; opacity: .7;
+  }
+  .quiz-thumbs img.active { border-color: var(--accent); opacity: 1; }
+  .quiz-answer {
+    text-align: left; margin-top: 16px; padding: 16px 18px; border-radius: 12px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+  }
+  .quiz-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px;
+  }
+
+  /* Compare mode */
+  .cmp-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px;
+  }
+  .cmp-card h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+  .cmp-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .cmp-fig {
+    background: #18181b; border-radius: 10px; overflow: hidden; cursor: zoom-in;
+  }
+  .cmp-fig img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .cmp-fig figcaption {
+    background: #27272a; color: #fff; font-size: .82rem; font-weight: 600; padding: 6px 10px; text-align: center;
+  }
+  table.cmp-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  table.cmp-table th, table.cmp-table td {
+    border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top;
+  }
+  table.cmp-table th { background: var(--surface-soft); width: 18%; font-weight: 700; }
+
+  /* QA mode */
+  .qa-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 14px;
+  }
+  .qa-q { font-weight: 700; font-size: 1rem; margin: 0 0 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+  .qa-src { font-size: .8rem; color: var(--muted); margin-bottom: 10px; }
+  .qa-a { display: none; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .9rem; }
+  .qa-card.open .qa-a { display: block; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.88);
+    display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .lightbox-cap { color: #f5f5f4; margin-top: 10px; font-size: .92rem; text-align: center; }
+
+  @media (max-width: 680px) {
+    .cmp-imgs { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="top-row">
+      <div class="brand">
+        <h1>病理学切片与大体标本互动复习包 <span class="pill-badge">明天必考 18+19</span></h1>
+        <p>依据 14 页实验考试目录 + IMA 10 份课程 PPT 原图 + 课堂作业整理 · 完全离线运行</p>
+      </div>
+      <div class="stats-bar">
+        <span class="stat-chip ok" id="statMastered">已掌握 0/37</span>
+        <span class="stat-chip warn" id="statWrong">错题本 0</span>
+        <button class="btn" id="btnResetProgress" title="清空本机进度">重置进度</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="browse">📋 必考总览与默背卡 (37)</button>
+      <button class="tab-btn" data-tab="quiz">🎯 看图盲测刷题</button>
+      <button class="tab-btn" data-tab="compare">⚖️ 易混切片并排对照 (6组)</button>
+      <button class="tab-btn" data-tab="qa">✍️ 高频简答与作业自测 (6题)</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: BROWSE -->
+  <section class="panel active" id="panel-browse">
+    <div class="toolbar">
+      <div class="filter-group" id="browseFilters">
+        <button class="chip active" data-filter="all">全部 (37)</button>
+        <button class="chip" data-filter="slide">🔬 病理切片 (18)</button>
+        <button class="chip" data-filter="gross">🫀 大体标本 (19)</button>
+        <button class="chip" data-filter="总论">总论</button>
+        <button class="chip" data-filter="分论">分论</button>
+        <button class="chip" data-filter="unmastered">未掌握</button>
+        <button class="chip" data-filter="wrong">错题本</button>
+      </div>
+      <div class="filter-group">
+        <label class="chip" style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="toggleBlur" /> 默背模式（遮挡要点）
+        </label>
+        <input type="search" class="search-box" id="searchInput" placeholder="搜索病变名、镜下关键词…" />
+      </div>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+
+  <!-- TAB 2: QUIZ -->
+  <section class="panel" id="panel-quiz">
+    <div class="toolbar">
+      <div class="filter-group" id="quizFilters">
+        <button class="chip active" data-qpool="slide">🔬 专攻 18 张切片</button>
+        <button class="chip" data-qpool="gross">🫀 专攻 19 个大体</button>
+        <button class="chip" data-qpool="all">全部 37 题</button>
+        <button class="chip" data-qpool="wrong">仅刷错题本</button>
+      </div>
+      <div class="filter-group">
+        <button class="btn" id="btnShuffle">🔀 随机打乱</button>
+      </div>
+    </div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </section>
+
+  <!-- TAB 3: COMPARE -->
+  <section class="panel" id="panel-compare"></section>
+
+  <!-- TAB 4: QA -->
+  <section class="panel" id="panel-qa">
+    <div class="toolbar">
+      <div class="filter-group"><strong>点击题目展开采分要点</strong>（含作业原题与明天必背文字简答）</div>
+      <button class="btn" id="btnToggleAllQA">全部展开 / 收起</button>
+    </div>
+    <div id="qaContainer"></div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lightbox-cap" id="lbCap"></div>
+</div>
+
+<script>
+const DATA = {"items": [{"id": "S01", "kind": "slide", "section": "总论", "name": "肝气球样变（细胞水肿极期）", "cue": "肝细胞膨大如气球、胞质高度透亮淡染、核居中", "official": ["肝细胞体积增大，胞质透亮、淡染，重度水肿时细胞膨大如气球，称为气球样变性（ballooning degeneration）。"], "extra": "初期胞质见红染细颗粒；水钠进一步积聚呈空泡透亮状；常见于急性普通型病毒性肝炎。注意与脂肪变性（脂滴把核挤向边缘）区分。", "source": "第01章 p43–45；第04章 p17", "images": ["images/img_28.jpg", "images/img_29.jpg"]}, {"id": "S02", "kind": "slide", "section": "总论", "name": "脾小动脉玻璃样变", "cue": "脾中央小动脉壁增厚、均质红染无结构、管腔狭窄甚至闭塞", "official": ["脾小动脉管壁增厚、变硬，镜下血管壁为均匀一致红染的无结构样物质，管腔狭窄甚至闭塞。"], "extra": "见于高血压、糖尿病的肾、脑、脾细小动脉；机制为血浆蛋白渗入血管壁 + 基底膜样物质沉积。", "source": "第01章 p55", "images": ["images/img_30.jpg"]}, {"id": "S03", "kind": "slide", "section": "总论", "name": "支气管黏膜鳞状上皮化生", "cue": "假复层纤毛柱状上皮移行变为复层鳞状上皮，固有层淋/浆细胞浸润", "official": ["a) 细、小支气管管腔扩张；", "b) 部分支气管黏膜上皮由假复层纤毛柱状上皮移行变为复层鳞状上皮细胞；", "c) 黏膜固有层内淋巴细胞、浆细胞浸润。"], "extra": "化生增强局部抵抗力但丧失纤毛排痰功能，刺激持续存在可诱发恶变（鳞癌）。", "source": "第01章 p28–29", "images": ["images/img_32.jpg", "images/img_31.jpg"]}, {"id": "S04", "kind": "slide", "section": "总论", "name": "肾凝固性/贫血性坏死（肾贫血性梗死）", "cue": "楔形灰白坏死区 + 充血出血带；镜下核消失但肾小球/肾小管轮廓尚存", "official": ["肾脏表面坏死区边界清楚，周边出血带为棕黄色；", "切面见坏死区为三角形或楔形，灰白色，质密而干燥；立体呈锥体形，尖端指向肾门，底位于肾脏表面。"], "extra": "镜下（必补）：凝固性坏死——细胞核固缩/碎裂/溶解消失，胞质均质红染，但肾小球和肾小管组织轮廓尚保存；边缘见充血出血带及中性粒细胞浸润。", "source": "第01章 p74；第03章 p80–83", "images": ["images/img_33.jpg", "images/img_34.jpg"]}, {"id": "S05", "kind": "slide", "section": "总论", "name": "肉芽组织（Granulation tissue）", "cue": "浅表垂直于表面的新生毛细血管 + 成纤维细胞 + 炎细胞；深部胶原增多", "official": ["主要由成纤维细胞及新生毛细血管组成；", "浅表部分毛细血管方向与表面垂直，组织结构疏松，有较多炎症细胞浸润；", "深部肉芽组织排列渐趋紧密，细胞及毛细血管腔缩小、数量减少，胶原纤维增多。"], "extra": "肉眼鲜红颗粒状、柔软湿润、易出血、无痛觉。注意与「结核肉芽肿」区分：肉芽组织无干酪样坏死和朗格汉斯巨细胞。", "source": "《病理学》第10版 p59 图2-5；第01章 p88", "images": ["images/img_35.jpg", "images/img_36.jpg"]}, {"id": "S06", "kind": "slide", "section": "总论", "name": "混合血栓", "cue": "红白相间分层状：淡红珊瑚状血小板小梁（边缘中性粒）+ 梁间红细胞纤维素网", "official": ["a) 红色区域与淡红色小梁状结构相间，呈分层状；", "b) 淡红色小梁为血小板，其边缘有中性粒细胞附着；", "c) 血小板小梁间可见红染丝网状纤维素将红细胞及少量白细胞网罗其中，为红色区域。"], "extra": "见于静脉延续性血栓体部、左房球形血栓、动脉瘤附壁血栓；肉眼灰白与暗红相间条纹（Zahn线）。", "source": "第03章 p46–47；血栓形成拍图", "images": ["images/img_38.jpg", "images/img_37.jpg"]}, {"id": "S07", "kind": "slide", "section": "总论", "name": "结核肉芽肿-朗格汉斯巨细胞（结核结节）", "cue": "中央红染颗粒状干酪样坏死 + 马蹄/花环状多核朗格汉斯巨细胞 + 冬瓜核类上皮细胞", "official": ["肺组织中有散在结节状病灶（结核结节）；中央有干酪样坏死（红染无结构颗粒状物质），一个或多个郎罕（朗格汉斯）巨细胞，周围为环形或放射状排列的类上皮细胞，外层为增生的成纤维细胞及淋巴细胞围绕；", "朗格汉斯巨细胞：体积大、形态不规则，胞质丰富淡红染，多核排列在细胞边缘呈花环状、马蹄形或密集于胞体一侧；", "类上皮细胞：胞质丰富淡红染，界限不清，有分枝相连，胞核似“冬瓜”、“黄瓜”样，染色质细。"], "extra": "雨课堂原题考点：结核性肉芽肿的主要细胞成分是上皮样细胞和多核巨细胞。", "source": "第04章 p94；第01章 p80", "images": ["images/img_39.jpg"]}, {"id": "S08", "kind": "slide", "section": "总论", "name": "脂肪瘤", "cue": "似成熟脂肪组织、不规则分叶、纤维间隔、大空泡细胞核被挤向边缘", "official": ["镜下似正常脂肪组织，呈不规则分叶状，有纤维间隔，肿瘤细胞大，胞浆透明空泡状，细胞核被胞浆中的脂滴空泡挤到胞膜边缘以致不明显。"], "extra": "成人最常见良性间叶肿瘤；与正常脂肪组织的主要区别在于脂肪瘤有完整纤维包膜、分叶大小不规则。", "source": "肿瘤二 p16", "images": ["images/img_41.jpg", "images/img_40.jpg"]}, {"id": "S09", "kind": "slide", "section": "总论", "name": "平滑肌瘤（子宫平滑肌瘤）", "cue": "长梭形平滑肌细胞呈束状/旋涡状编织排列，核长杆状两端钝圆，无异型性", "official": ["在子宫肌壁间、黏膜下或浆膜下可见多个大小不等的球形结节，境界清楚，质韧；切面灰白色；", "肿瘤细胞呈长梭形排列成旋涡状或编织状条纹，肿瘤无包膜，周围正常平滑肌组织可呈受压状改变。"], "extra": "胞浆红染，核呈长杆状、两端钝圆，核分裂像少见，缺乏异型性。注意：无真正包膜（压迫周围肌层形成假包膜）。", "source": "第13章 p57–58；肿瘤二 p20", "images": ["images/img_42.jpg", "images/img_43.jpg"]}, {"id": "S10", "kind": "slide", "section": "总论", "name": "肠腺瘤", "cue": "增生腺体但单层排列、核在基底部、多杯状细胞、核/浆比正常、核分裂少", "official": ["(1) 肿瘤实质为大小、形状不一的增生腺体，排列不规则，腺体间为纤维血管组织（间质），内有少量炎细胞浸润；", "(2) 瘤细胞似正常细胞或稍大，无恶性特征：1) 基本单层排列；2) 很多黏液分泌细胞，核位于基底部，胞浆上方黏液空泡呈杯状（似正常杯状细胞）；3) 核/浆比例基本正常；4) 排列整齐，核分裂像少。"], "extra": "外生性息肉状生长，不浸润黏膜下层和肌层；与「S12 直肠腺癌」是核心良恶性对照！", "source": "肿瘤一 p43；《病理学》第10版 p128 图6-11", "images": ["images/img_45.jpg", "images/img_44.jpg"]}, {"id": "S11", "kind": "slide", "section": "总论", "name": "食管鳞状细胞癌", "cue": "境界清楚的癌巢 + 外周基底样/中间棘细胞（细胞间桥）+ 中央同心圆红染角化珠", "official": ["镜下见大小形状不一的癌巢（实质），边界清楚，癌巢间为纤维结缔组织及血管（间质），有淋巴细胞浸润；", "癌巢层次分明：最外周类似基底细胞，中间主要为棘层细胞（可见细胞间桥），中央棘细胞变薄变梭、产生角化物形成圆形/椭圆形角化珠，其内可见紫蓝色钙盐沉积。"], "extra": "高分化鳞癌金标准：角化珠 + 细胞间桥。", "source": "肿瘤二 p8–10", "images": ["images/img_47.jpg", "images/img_46.jpg", "images/img_48.jpg"]}, {"id": "S12", "kind": "slide", "section": "总论", "name": "直肠腺癌", "cue": "深染不规则腺管浸润黏膜下层/肌层 + 多层排列 + 极性消失 + 核大深染 + 无杯状细胞", "official": ["(1) 癌细胞排列成腺管状（每个腺体为一个癌巢），染色深、大小形态不规则、排列紊乱，癌组织浸润至黏膜下层和肌层；", "(2) 癌细胞排列成多层，异型性明显；", "(3) 核排列方向紊乱（极性消失），不一定在基底部；", "(4) 核大、深染，核/浆比例增大；", "(5) 核分裂增多，可见病理性核分裂；", "(6) 无杯状细胞。"], "extra": "6 条观察要点与「S10 肠腺瘤」逐条相反，考试简答和认图双高频！", "source": "肿瘤二 p11；肿瘤一 p45", "images": ["images/img_49.jpg", "images/img_50.jpg"]}, {"id": "S13", "kind": "slide", "section": "分论", "name": "心肌梗死（心贫血性梗死）", "cue": "浅红梗死区心肌核消失、横纹消失但轮廓尚存 + 周边出血及肌纤维间中性粒浸润", "official": ["a) 浅红色梗死区域的心肌细胞核消失，心肌横纹消失，但心肌组织轮廓尚存；", "b) 梗死灶周边区域可见出血，肌纤维间有中性粒细胞浸润。"], "extra": "左冠状动脉前降支供血区最好发；3周后肉芽组织机化形成瘢痕；肌钙蛋白 cTnT/cTnI 为临床金标准。", "source": "第07章 p30–32", "images": ["images/img_52.jpg", "images/img_51.jpg"]}, {"id": "S14", "kind": "slide", "section": "分论", "name": "大叶性肺炎", "cue": "肺泡壁完整未破坏 + 肺泡腔充满大量细丝状纤维素 + 红细胞（红肝期）或中性粒（灰肝期）", "official": ["a) 肺泡壁结构可辨，肺泡间隔未受破坏；", "b) 肺泡腔内容物基本成分是大量细丝状纤维素，此外可见大量红细胞（红色肝样变期）或中性粒细胞（灰色肝样变期）；", "c) 肺泡壁毛细血管扩张充血。"], "extra": "纤维素性炎；四期：充血水肿→红色肝样变（铁锈色痰）→灰色肝样变（纤维素丝经肺泡间孔相连）→溶解消散。", "source": "第08章 p11–24", "images": ["images/img_53.jpg", "images/img_54.jpg"]}, {"id": "S15", "kind": "slide", "section": "分论", "name": "小叶性肺炎（支气管肺炎）", "cue": "以细支气管为中心的多发灶状化脓性炎 + 大量中性粒细胞 + 纤维素少 + 周边肺气肿/不张", "official": ["a) 病变以细支气管为核心，低倍镜见多个病灶，不突出于肺泡表面；", "b) 支气管、细支气管管腔及其周围肺泡腔内有大量中性粒细胞、一些红细胞及脱落的肺泡上皮细胞，纤维素较少；严重者病灶融合呈片状；", "c) 病灶周围可伴代偿性肺过度充气或肺不张。"], "extra": "化脓菌引起的急性化脓性炎，好发于小儿、体弱老人及久病卧床者。", "source": "第08章 p31–43", "images": ["images/img_55.jpg"]}, {"id": "S16", "kind": "slide", "section": "分论", "name": "急性化脓性阑尾炎", "cue": "阑尾横切面全层（黏膜→浆膜）充血水肿 + 弥漫性大量中性粒浸润 + 腔内脓性渗出", "official": ["阑尾横切面：黏膜层、黏膜下层、肌层及浆膜层充血，结构疏松，有大量炎细胞浸润，以中性粒细胞为主，分布弥漫；", "腔内积有纤维蛋白性脓性渗出物，部分区域黏膜上皮坏死脱落；", "黏膜下部分区域结构疏松明显，可见伊红均质的水肿液积集；浆膜表面附有少量纤维蛋白及脓细胞。"], "extra": "典型急性蜂窝织炎（弥漫性化脓性炎）；区别于单纯性阑尾炎（仅累及黏膜及黏膜下层）。", "source": "第04章 p70–71；第09章 p43–49", "images": ["images/img_56.jpg", "images/img_21.jpg"]}, {"id": "S17", "kind": "slide", "section": "分论", "name": "胃消化性溃疡（四层结构！！！）", "cue": "由内向外必背四层：炎性渗出层 → 坏死组织层 → 肉芽组织层 → 陈旧瘢痕层", "official": ["胃消化性溃疡：四层结构！！！（由内向外）", "1. 炎性渗出层（最表层：少量炎性渗出物覆盖）；", "2. 坏死组织层；", "3. 肉芽组织层（较新鲜的肉芽组织）；", "4. 瘢痕组织层（最下层：陈旧瘢痕组织）。"], "extra": "瘢痕层常伴增殖性动脉内膜炎；常见并发症：出血（最常见）、穿孔、幽门梗阻、癌变。", "source": "第09章 p31–32", "images": ["images/img_58.jpg", "images/img_57.jpg"]}, {"id": "S18", "kind": "slide", "section": "分论", "name": "肝硬化假小叶", "cue": "正常肝小叶破坏 + 纤维间隔宽窄不一包绕假小叶 + 中央静脉缺如/偏位/≥2条", "official": ["a) 正常肝小叶结构破坏，假小叶形成及纤维组织增生；", "b) 假小叶内肝细胞排列紊乱，中央静脉可有可无或偏位，或有两条以上；", "c) 假小叶周边纤维间隔宽窄不一。"], "extra": "假小叶是肝硬化特征性病变；纤维间隔内可见增生小胆管（假胆管）及淋巴/单核细胞浸润。", "source": "第09章 p86–91", "images": ["images/img_59.jpg", "images/img_60.jpg"]}, {"id": "G01", "kind": "gross", "section": "总论", "name": "脂肪肝", "cue": "体积略大、边缘钝、包膜光滑外翻、均匀黄色、油腻感", "official": ["肝脏体积略为增大或正常，边缘较钝，包膜光滑（新鲜切制可见包膜外翻），肝组织呈黄色，有油腻感，质地均匀。"], "extra": "镜下肝细胞内见圆形脂滴空泡，核挤向边缘；苏丹Ⅲ染橘红色。", "source": "第01章 p47–48", "images": ["images/img_01.jpg", "images/img_02.jpg"]}, {"id": "G02", "kind": "gross", "section": "总论", "name": "肝淤血（槟榔肝）", "cue": "切面紫红小点（中央淤血）与灰黄（周边脂肪变）相间条索状，似槟榔切面", "official": ["肝冠状切面表面光滑、包膜紧张、体积较大；", "切面见均匀弥漫分布的紫红色小点（肝小叶中央区），周围呈灰黄色（小叶边缘区），部分融合形成红黄相间的条索状结构，极似槟榔切面；肝静脉扩张。"], "extra": "多因右心衰竭引起；长期可发展为淤血性肝硬化。", "source": "第03章 p20–24", "images": ["images/img_03.jpg", "images/img_04.jpg"]}, {"id": "G03", "kind": "gross", "section": "总论", "name": "足坏疽（干性坏疽）", "cue": "黑褐色、干燥、皱缩、失光泽、与健康组织分界清楚", "official": ["病变足皮肤呈黑褐色，干燥、皱缩，失去正常光泽，与健康组织分界较清。"], "extra": "动脉受阻、静脉通畅、水分蒸发；Fe²⁺ + H₂S 生成硫化铁呈黑褐色。", "source": "第01章 p83", "images": ["images/img_05.jpg"]}, {"id": "G04", "kind": "gross", "section": "总论", "name": "肾贫血性梗死", "cue": "切面灰白/黄白楔形梗死灶（尖向肾门、底向被膜）+ 周围暗红充血出血带", "official": ["肾切面见灰白色或黄白色楔形或不规则形梗死灶，尖端朝向肾门，基底朝向肾被膜。梗死灶周围有暗红色充血出血带。"], "extra": "组织致密、侧支循环少 → 白色/贫血性梗死 + 凝固性坏死。", "source": "第01章 p74；第03章 p82–83", "images": ["images/img_06.jpg"]}, {"id": "G05", "kind": "gross", "section": "总论", "name": "肠出血性坏死（肠出血性梗死）", "cue": "肠管暗红失光泽、管径增粗壁变薄、与健康肠段无明显分界、肠系膜血管淤血灰黑", "official": ["a) 肠管失去正常光泽，呈暗红色，管径增粗，管壁变薄，浆膜面有少许渗出物；", "b) 病变肠段与健康肠段无明显分界；", "c) 肠系膜血管可见扩张充血，部分呈灰黑色。"], "extra": "节段形；出血性梗死三条件：严重淤血 + 组织疏松 + 丰富吻合支/双重血供。", "source": "第03章 p87", "images": ["images/img_07.jpg"]}, {"id": "G06", "kind": "gross", "section": "总论", "name": "食管癌（四大中晚期大体分型）", "cue": "髓质型（软似脑髓）、蕈伞型（蘑菇突入）、溃疡型（深达肌层）、缩窄型（环形狭窄）", "official": ["a) 髓质型：食管壁均匀增厚、管腔变窄，切面灰白质软似脑髓，表面可有浅表溃疡；", "b) 蕈伞型：卵圆形扁平肿块，如蘑菇状突入食管腔；", "c) 溃疡型：溃疡外形不整、边缘隆起、底部凹凸不平深达肌层；", "d) 缩窄型：沿壁内浸润累及全周形成明显环形狭窄，黏膜皱襞消失、壁厚硬、分界不清。"], "extra": "好发部位：中段 > 下段 > 上段；以鳞状细胞癌最常见。", "source": "第09章 p101–102", "images": ["images/img_11.jpg", "images/img_10.jpg", "images/img_08.jpg", "images/img_09.jpg"]}, {"id": "G07", "kind": "gross", "section": "总论", "name": "肠腺瘤", "cue": "外生性息肉状突入肠腔，重点观察蒂或基底部界限是否清楚", "official": ["注意蒂或基底部界限是否清楚（外生性息肉状生长，与周围正常肠壁界限清楚）。"], "extra": "良性肿瘤，不浸润肠壁深层。", "source": "肿瘤一 p43", "images": ["images/img_44.jpg"]}, {"id": "G08", "kind": "gross", "section": "总论", "name": "肠腺癌（直肠癌 · 三大分型）", "cue": "隆起型（菜花/息肉）、溃疡型（火山口状+围堤隆起）、浸润型（累及全周环状狭窄）", "official": ["a) 隆起型：向肠腔突出，呈菜花状或息肉状，灰白质脆，可有出血坏死；", "b) 溃疡型：表面明显溃疡，外观似火山口状，中央坏死，边缘呈围堤状隆起，分界不清；", "c) 浸润型：向肠壁弥漫浸润常累及全周，伴纤维增生使肠管周径缩小形成环状狭窄。"], "extra": "浸润性生长，可突破肌层。", "source": "肿瘤一 p45", "images": ["images/img_12.jpg"]}, {"id": "G09", "kind": "gross", "section": "总论", "name": "Krukenberg 瘤", "cue": "胃印戒细胞癌转移到卵巢（经典种植性转移，常双侧肾形肿大）", "official": ["胃印戒细胞癌转移到卵巢。"], "extra": "作业名词解释原题（作业/1.1.jpg）；双侧卵巢受累多见，保持卵巢轮廓，镜下见大量印戒细胞。", "source": "肿瘤一 p61、p73；第09章 p116；第13章 p116", "images": ["images/img_13.jpg"]}, {"id": "G10", "kind": "gross", "section": "分论", "name": "肺癌", "cue": "分中央型（肺门大支气管，最常见）、周围型（近胸膜孤立结节）、弥漫型；查肺门淋巴结", "official": ["a) 观察病变部位，注意与肺门和大支气管的关系；", "b) 可分为中央型、周围型和弥漫型；", "c) 观察病变大小、形状、分布、颜色、质地、边界等；", "d) 观察支气管和肺门淋巴结有何改变。"], "extra": "中央型多为鳞癌/小细胞癌；周围型多为腺癌（女性多见）。", "source": "第08章 p146–156", "images": ["images/img_14.jpg", "images/img_15.jpg"]}, {"id": "G11", "kind": "gross", "section": "分论", "name": "主动脉粥样硬化", "cue": "脂纹（黄色斑点条纹）→ 纤维斑块（瓷白/灰黄蜡滴状）→ 粥样斑块（纤维帽+黄色粥糜）→ 继发出血/溃疡/钙化", "official": ["早期内膜见散在黄色斑点或条纹，平坦或微隆起（脂纹）；", "内膜散在灰黄或灰白色蜡滴状突起斑块（纤维斑块）；", "明显隆起灰黄色斑块，切面表面覆以纤维帽，深层多量黄色粥糜样物（粥样斑块）；", "常继发斑块内出血、破裂形成粥瘤溃疡或钙盐沉着。"], "extra": "好发于主动脉后壁及分支开口处；腹主动脉最重。", "source": "第07章 p10–19", "images": ["images/img_17.jpg", "images/img_16.jpg"]}, {"id": "G12", "kind": "gross", "section": "分论", "name": "胃溃疡（良性）", "cue": "胃小弯近幽门、圆/椭圆形、直径<2cm、边缘整齐如刀切、底平坦干净、皱襞放射状", "official": ["胃小弯近幽门处黏膜面有一圆形或椭圆形溃疡病灶，直径在 2cm 以内；", "溃疡边缘整齐，状如刀切；溃疡较深，底部平坦而干净；", "周围黏膜皱襞自溃疡向四周呈放射状排列。"], "extra": "必与恶性溃疡（>2cm、火山口状、边缘围堤隆起、底凹凸不平、皱襞中断）对比记忆！", "source": "第09章 p30、p111–112", "images": ["images/img_18.jpg", "images/img_19.jpg"]}, {"id": "G13", "kind": "gross", "section": "分论", "name": "慢性结石性胆囊炎", "cue": "胆囊壁增厚变硬浆膜粗糙 + 腔变小黏膜萎缩 + 腔内见胆固醇结石或色素石", "official": ["a) 胆囊壁增厚、变硬，浆膜粗糙；", "b) 胆囊腔变小，黏膜萎缩；", "c) 腔内见胆固醇性结石或色素石。"], "extra": "常伴纤维组织增生及慢性炎细胞浸润。", "source": "第09章 p55", "images": ["images/img_20.jpg"]}, {"id": "G14", "kind": "gross", "section": "分论", "name": "急性化脓性阑尾炎", "cue": "阑尾显著肿胀增粗 + 浆膜面高度充血无光泽 + 表面覆化脓性渗出物", "official": ["阑尾显著肿胀，浆膜面高度充血，表面覆以化脓性渗出物。"], "extra": "课堂拍图原标本（1793948659906.jpg）：表面血管扩张充血、数目增多、无光泽粗糙。", "source": "第04章 p70；课堂实拍 1793948659906.jpg", "images": ["images/img_21.jpg"]}, {"id": "G15", "kind": "gross", "section": "分论", "name": "子宫平滑肌瘤", "cue": "肌壁间/黏膜下/浆膜下多发球形结节、界清质韧、切面灰白旋涡编织状、无包膜", "official": ["在子宫肌壁间、黏膜下或浆膜下可见多个大小不等球形结节，境界清楚、质韧；", "切面灰白色，可见旋涡状或编织状条纹，肿瘤无包膜，周围正常平滑肌组织呈受压状改变；可伴黏液变性或红色变性。"], "extra": "女性生殖系统最常见良性肿瘤；妊娠期易发生红色样变。", "source": "第13章 p57–59", "images": ["images/img_22.jpg"]}, {"id": "G16", "kind": "gross", "section": "分论", "name": "慢性肾盂肾炎（瘢痕肾）", "cue": "单侧或双侧不对称 + 表面大而不规则凹陷性瘢痕（上下极多见）+ 肾盂肾盏变形", "official": ["a) 可累及单侧或双侧肾脏，双侧时两侧改变不对称；", "b) 表面出现大而不规则的瘢痕（多见于肾上下极）；", "c) 切面病变不均匀，部分保存完好、部分显著萎缩纤维化，肾盏和肾盂因瘢痕收缩牵拉而变形，肾盂黏膜粗糙。"], "extra": "注：课程 PPT p75 及教材标准描述为体积变小、质硬、不规则凹陷性瘢痕；务必与慢性肾小球肾炎（双侧对称细颗粒固缩肾、肾盂不变形）区分。", "source": "第12章 p75–76、p98", "images": ["images/img_23.jpg"]}, {"id": "G17", "kind": "gross", "section": "分论", "name": "葡萄胎", "cue": "分完全性/部分性；绒毛水肿呈半透明水泡（0.5–3.0cm），纤维结缔组织相连如葡萄串", "official": ["a) 分为完全性葡萄胎和部分性葡萄胎；", "b) 绒毛水肿呈半透明的水泡，大小不一，直径 0.5～3.0cm，其间由纤维结缔组织相连。"], "extra": "镜下三大特征：绒毛间质高度水肿 + 血管消失/减少 + 滋养层细胞增生。", "source": "第13章 p70–76", "images": ["images/img_24.jpg"]}, {"id": "G18", "kind": "gross", "section": "分论", "name": "乳腺癌", "cue": "乳头内陷、橘皮样皮肤；切面灰白肿块、边缘不规则呈放射状/蟹足状浸润", "official": ["a) 部分晚期病例可见乳头内陷，皮肤可呈橘皮样外观，或皮肤溃破、糜烂；", "b) 切面见乳腺实质内灰白色肿块，边缘欠规则，呈放射状浸润于周围组织；", "c) 肿物质地中等（浸润性导管癌常质硬、沙砾感），部分可呈灰白细颗粒状坏死灶。"], "extra": "好发于外上象限；橘皮样变=真皮淋巴管癌栓阻塞致淋巴水肿；乳头内陷=癌组织牵拉大导管。", "source": "第13章 p150–163", "images": ["images/img_25.jpg"]}, {"id": "G19", "kind": "gross", "section": "分论", "name": "畸胎瘤（成熟性囊性畸胎瘤）", "cue": "椭圆形囊状肿物，囊内淡黄皮脂+毛发，囊壁一侧结节状突起（头节）长出毛发、牙齿", "official": ["椭圆形肿物，表面光滑；切面呈囊状，囊内充满淡黄色皮脂及毛发；", "囊壁大部分光滑，其一侧有一结节状突起，见毛发、牙齿自该突起长出。"], "extra": "含 2–3 个胚层分化组织；成熟性占 90%–95%（良性、皮样囊肿）；未成熟性多实性为恶性。", "source": "第13章 p109–112", "images": ["images/img_27.jpg", "images/img_26.jpg"]}], "comparisons": [{"title": "对照 1：肠腺瘤（S10） vs 直肠腺癌（S12）", "left": {"name": "肠腺瘤（良性）", "img": "images/img_45.jpg"}, "right": {"name": "直肠腺癌（恶性）", "img": "images/img_49.jpg"}, "rows": [["生长与浸润", "外生性/息肉状，局限黏膜层，不浸润肌层", "浸润性生长，突破黏膜肌层浸润黏膜下层和肌层"], ["细胞层次与极性", "基本单层排列，核位于基底部，整齐", "多层排列，极性消失，排列紊乱"], ["核/浆比与核分裂", "核/浆比基本正常，核分裂像少", "核大深染、核/浆比增大，核分裂多见病理性核分裂"], ["杯状细胞", "大量典型杯状细胞", "无杯状细胞（或极少）"]]}, {"title": "对照 2：大叶性肺炎（S14） vs 小叶性肺炎（S15）", "left": {"name": "大叶性肺炎（灰肝期）", "img": "images/img_53.jpg"}, "right": {"name": "小叶性肺炎（支气管肺炎）", "img": "images/img_55.jpg"}, "rows": [["病变性质", "肺泡内弥漫性纤维素性炎", "以细支气管为中心的急性化脓性炎"], ["分布范围", "累及整个肺大叶，均匀弥漫实变", "双肺散在多发灶状实变，周围伴肺气肿/肺不张"], ["肺泡壁结构", "肺泡壁完整未破坏", "细支气管壁及周围肺泡壁常受破坏"], ["渗出物核心", "大量细丝状纤维素 + 红细胞或中性粒", "大量中性粒细胞 + 脱落上皮，纤维素较少"]]}, {"title": "对照 3：肉芽组织（S05） vs 结核肉芽肿（S07）", "left": {"name": "肉芽组织（修复）", "img": "images/img_35.jpg"}, "right": {"name": "结核肉芽肿（特异性炎）", "img": "images/img_39.jpg"}, "rows": [["病变本质", "损伤修复中的幼稚纤维结缔组织", "慢性特异性增生性炎（免疫性肉芽肿）"], ["标志成分", "垂直于表面的新生毛细血管 + 成纤维细胞 + 炎细胞", "干酪样坏死 + 朗格汉斯巨细胞 + 类上皮细胞 + 淋巴细胞"], ["坏死/多核巨细胞", "无干酪样坏死，无朗格汉斯巨细胞", "中央典型干酪样坏死，见马蹄/花环状多核巨细胞"]]}, {"title": "对照 4：良性胃溃疡（G12） vs 恶性溃疡（溃疡型癌）", "left": {"name": "良性胃溃疡", "img": "images/img_18.jpg"}, "right": {"name": "良恶性胃溃疡对照", "img": "images/img_19.jpg"}, "rows": [["外形与大小", "圆形或椭圆形，直径 < 2cm", "不规则或火山口状，直径 > 2cm"], ["边缘与深度", "边缘整齐状如刀切、不隆起；较深", "边缘不规则、呈围堤状隆起；较浅"], ["底部与皱襞", "底部平坦干净；周围黏膜皱襞呈放射状集中", "底部凹凸不平伴出血坏死；周围皱襞中断"]]}, {"title": "对照 5：肾贫血性梗死（S04） vs 心肌梗死（S13）", "left": {"name": "肾凝固性坏死", "img": "images/img_33.jpg"}, "right": {"name": "心肌梗死（贫血性）", "img": "images/img_52.jpg"}, "rows": [["共同点", "均为贫血性（白色）梗死、凝固性坏死，核消失而组织轮廓尚存", "均为贫血性梗死、凝固性坏死，核消失而组织轮廓尚存"], ["肉眼形状", "楔形/锥体形（尖向肾门，底向被膜）", "不规则地图形"], ["镜下特征", "肾小球/肾小管轮廓尚存，交界处充血出血带", "心肌横纹消失、核消失但轮廓存，肌纤维间中性粒浸润"]]}, {"title": "对照 6：脂肪瘤（S08） vs 子宫平滑肌瘤（S09）", "left": {"name": "脂肪瘤", "img": "images/img_41.jpg"}, "right": {"name": "子宫平滑肌瘤", "img": "images/img_42.jpg"}, "rows": [["肉眼与包膜", "淡黄质软油腻、分叶状、有完整包膜", "灰白质韧球形结节、切面旋涡编织状、无真正包膜"], ["镜下细胞形态", "大透明空泡细胞，核被脂滴挤向胞膜边缘", "长梭形平滑肌细胞呈束状/旋涡状，核长杆状两端钝圆"]]}], "qa": [{"q": "【作业原题】切片中正常细胞与恶性肿瘤细胞如何区别？", "source": "作业/1.1.jpg；肿瘤一 p27–31", "a": ["1. 细胞多形性：恶性肿瘤细胞大小不一、形态各异，可出现瘤巨细胞；正常细胞大小形态一致。", "2. 细胞核改变（核心！）：核大、核/浆比例（N/C）显著增高；核多形性（畸形/多核）；核深染（染色质粗大成块、边集）；核仁大而明显；核分裂像增多且可见病理性核分裂。", "3. 胞质改变：核蛋白体增多，胞质多呈嗜碱性（偏蓝紫）。", "4. 结构异型性：排列紊乱、极性消失、层次增多（如直肠腺癌多层无杯状细胞），且可突破基底膜向周围组织浸润。"]}, {"q": "【实验必考】写出胃消化性溃疡镜下的四层结构（由内向外）及大体特征。", "source": "实验目录分论切片 5 & 大体 3；第09章 p30–32", "a": ["镜下四层结构（由内向外）：① 炎性渗出层 → ② 坏死组织层 → ③ 肉芽组织层 → ④ 陈旧瘢痕组织层（常伴增殖性动脉内膜炎）。", "大体特征：好发胃小弯近幽门，圆/椭圆形，直径 <2cm，边缘整齐状如刀切，较深，底部平坦干净，周围黏膜皱襞呈放射状排列。"]}, {"q": "【实验必考】典型结核结节（结核肉芽肿）的镜下结构及朗格汉斯巨细胞特征？", "source": "实验目录总论切片 7；第04章 p94", "a": ["由内向外：① 中央为干酪样坏死（红染无结构颗粒状）；② 中层为一个或多个朗格汉斯巨细胞 + 环形/放射状排列的类上皮细胞（胞核似冬瓜/黄瓜样）；③ 外层为增生的成纤维细胞及淋巴细胞围绕。", "朗格汉斯巨细胞：体积大、形态不规则、胞质丰富淡红染，多核排列于细胞边缘呈花环状、马蹄形或密集于胞体一侧。"]}, {"q": "【作业原题】简述良、恶性肿瘤的主要区别。", "source": "作业/1.1.jpg；肿瘤一", "a": ["分化与异型性：良性分化好、异型性小；恶性分化差、异型性大。", "核分裂像：良性无或稀少、无病理性核分裂；恶性多见且可见病理性核分裂。", "生长方式与速度：良性膨胀性/外生性、缓慢、常有包膜界清；恶性浸润性/外生性、较快、无包膜界不清。", "转移与复发：良性不转移、很少复发；恶性常有转移、易复发、对机体危害大（出血坏死恶病质）。"]}, {"q": "【课堂重点】血栓分为哪四种类型？血栓与死后血凝块如何区别？", "source": "血栓形成/1790644691251.jpg & 1790644691302.jpg；第03章 p42–51", "a": ["四型：①白色血栓（血栓头部/心瓣膜，血小板为主）；②混合血栓（静脉血栓体部，红白相间分层、血小板小梁+中性粒+纤维素网罗红细胞）；③红色血栓（静脉血栓尾部，暗红易脱落）；④透明血栓（微循环毛细血管，DIC，纤维蛋白构成）。", "与死后血凝块区别：血栓干燥易碎、与血管壁粘连、灰红相间有灰白波浪纹、血管胀大；死后血凝块湿润有弹性、不粘连、暗红均匀或上层浅黄似鸡脂、血管不胀大。"]}, {"q": "【实验必考】什么是肝硬化假小叶？镜下有哪些关键识别要点？", "source": "实验目录分论切片 6；第09章 p90–91", "a": ["定义：广泛增生的纤维组织分割包绕肝细胞再生结节形成的圆形/类圆形肝细胞团，是肝硬化的特征性病变。", "镜下要点：① 正常肝小叶结构破坏；② 假小叶内肝细胞索排列紊乱，伴变性、坏死与再生；③ 中央静脉缺如、偏位或有两条以上；④ 周边纤维间隔宽窄不一，内见增生小胆管（假胆管）及慢性炎细胞浸润。"]}]};
+const STORAGE_KEY = "pathology_slide_review_20261213_v1";
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { mastered: {}, wrong: {} };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateStats();
+}
+function updateStats() {
+  const m = Object.keys(state.mastered).filter(k => state.mastered[k]).length;
+  const w = Object.keys(state.wrong).filter(k => state.wrong[k]).length;
+  document.getElementById("statMastered").textContent = `已掌握 ${m}/${DATA.items.length}`;
+  document.getElementById("statWrong").textContent = `错题本 ${w}`;
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "quiz") renderQuiz();
+  });
+});
+
+// Lightbox
+const lb = document.getElementById("lightbox");
+function openLightbox(src, cap) {
+  document.getElementById("lbImg").src = src;
+  document.getElementById("lbCap").textContent = cap || "";
+  lb.classList.add("open");
+}
+lb.addEventListener("click", () => lb.classList.remove("open"));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") lb.classList.remove("open");
+});
+
+// TAB 1: Browse
+let browseFilter = "all";
+let searchQuery = "";
+
+document.getElementById("browseFilters").addEventListener("click", e => {
+  if (!e.target.classList.contains("chip")) return;
+  document.querySelectorAll("#browseFilters .chip").forEach(c => c.classList.remove("active"));
+  e.target.classList.add("active");
+  browseFilter = e.target.dataset.filter;
+  renderBrowse();
+});
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  renderBrowse();
+});
+document.getElementById("toggleBlur").addEventListener("change", e => {
+  document.getElementById("cardGrid").classList.toggle("blur-mode", e.target.checked);
+});
+
+function renderBrowse() {
+  const grid = document.getElementById("cardGrid");
+  const list = DATA.items.filter(it => {
+    if (browseFilter === "slide" && it.kind !== "slide") return false;
+    if (browseFilter === "gross" && it.kind !== "gross") return false;
+    if ((browseFilter === "总论" || browseFilter === "分论") && it.section !== browseFilter) return false;
+    if (browseFilter === "unmastered" && state.mastered[it.id]) return false;
+    if (browseFilter === "wrong" && !state.wrong[it.id]) return false;
+    if (searchQuery) {
+      const blob = (it.id + " " + it.name + " " + it.cue + " " + it.official.join(" ") + " " + it.extra).toLowerCase();
+      if (!blob.includes(searchQuery)) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">当前筛选下没有条目</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(it => {
+    const isM = !!state.mastered[it.id];
+    const isW = !!state.wrong[it.id];
+    const kindLabel = it.kind === "slide" ? "🔬 病理切片" : "🫀 大体标本";
+    return `
+      <article class="card ${isM ? 'mastered' : ''} ${isW ? 'wrong' : ''}" data-id="${it.id}">
+        <div class="card-media" onclick="openLightbox('${it.images[0]}', '${it.id} ${it.name}（${it.source}）')">
+          <img src="${it.images[0]}" alt="${it.name}" loading="lazy" />
+          <span class="media-tag">${it.id} · ${kindLabel} · ${it.section}</span>
+          ${it.images.length > 1 ? `<span class="media-count">共 ${it.images.length} 张图 · 点击放大</span>` : `<span class="media-count">点击放大</span>`}
+        </div>
+        <div class="card-body" onclick="this.parentElement.classList.toggle('revealed')">
+          <div class="card-head">
+            <h3 class="card-title">${it.name}</h3>
+          </div>
+          <div class="cue hideable">秒认：${it.cue}</div>
+          <ul class="points hideable">
+            ${it.official.map(p => `<li>${p}</li>`).join("")}
+          </ul>
+          <div class="extra hideable"><strong>PPT补充：</strong>${it.extra}</div>
+        </div>
+        <div class="card-foot">
+          <span>出处：${it.source}</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ${isW ? 'btn-warn' : ''}" onclick="toggleWrong('${it.id}')">${isW ? '★ 错题' : '☆ 错题'}</button>
+            <button class="btn ${isM ? 'btn-ok' : ''}" onclick="toggleMaster('${it.id}')">${isM ? '✓ 已掌握' : '标记掌握'}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+window.toggleMaster = function(id) {
+  state.mastered[id] = !state.mastered[id];
+  if (state.mastered[id]) state.wrong[id] = false;
+  saveState(); renderBrowse();
+};
+window.toggleWrong = function(id) {
+  state.wrong[id] = !state.wrong[id];
+  if (state.wrong[id]) state.mastered[id] = false;
+  saveState(); renderBrowse();
+};
+
+// TAB 2: Quiz
+let qPoolType = "slide";
+let qQueue = [];
+let qIdx = 0;
+let qRevealed = false;
+let qImgIdx = 0;
+
+function buildQuizQueue(shuffle) {
+  qQueue = DATA.items.filter(it => {
+    if (qPoolType === "slide") return it.kind === "slide";
+    if (qPoolType === "gross") return it.kind === "gross";
+    if (qPoolType === "wrong") return !!state.wrong[it.id];
+    return true;
+  });
+  if (shuffle) {
+    for (let i = qQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [qQueue[i], qQueue[j]] = [qQueue[j], qQueue[i]];
+    }
+  }
+  qIdx = 0; qRevealed = false; qImgIdx = 0;
+  renderQuiz();
+}
+
+document.getElementById("quizFilters").addEventListener("click", e => {
+  if (!e.target.classList.contains("chip")) return;
+  document.querySelectorAll("#quizFilters .chip").forEach(c => c.classList.remove("active"));
+  e.target.classList.add("active");
+  qPoolType = e.target.dataset.qpool;
+  buildQuizQueue(false);
+});
+document.getElementById("btnShuffle").addEventListener("click", () => buildQuizQueue(true));
+
+function renderQuiz() {
+  const wrap = document.getElementById("quizWrap");
+  if (!qQueue.length) {
+    wrap.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);">当前题池为空（错题本已清空，干得漂亮！）</div>`;
+    return;
+  }
+  if (qIdx >= qQueue.length) qIdx = 0;
+  const it = qQueue[qIdx];
+  const imgSrc = it.images[qImgIdx] || it.images[0];
+  const kindLabel = it.kind === "slide" ? "🔬 病理切片" : "🫀 大体标本";
+
+  wrap.innerHTML = `
+    <div class="quiz-top">
+      <div><strong>第 ${qIdx + 1} / ${qQueue.length} 题</strong> · ${kindLabel}（${it.section}）</div>
+      <div style="font-size:.83rem;color:var(--muted);">快捷键：空格 揭晓答案 · ←/→ 切题</div>
+    </div>
+    <div class="quiz-stage">
+      <div class="quiz-img-box" onclick="openLightbox('${imgSrc}', '${qRevealed ? it.id + ' ' + it.name : '盲测原图（点击关闭）'}')">
+        <img src="${imgSrc}" alt="盲测图像" />
+      </div>
+      ${it.images.length > 1 ? `
+        <div class="quiz-thumbs">
+          ${it.images.map((im, i) => `<img src="${im}" class="${i===qImgIdx?'active':''}" onclick="selectQuizImg(${i})" />`).join("")}
+        </div>
+      ` : ""}
+      ${!qRevealed ? `
+        <p style="color:var(--muted);margin:6px 0 12px;">先在脑中说出：<strong>① 病变名称 ② 2–3 条核心观察要点</strong>，再揭晓答案</p>
+        <div class="quiz-actions">
+          <button class="btn" onclick="stepQuiz(-1)">← 上一题</button>
+          <button class="btn btn-primary" onclick="revealQuiz()">显示答案与观察要点（空格）</button>
+          <button class="btn" onclick="stepQuiz(1)">跳过 →</button>
+        </div>
+      ` : `
+        <div class="quiz-answer">
+          <h3 style="margin:0 0 8px;color:var(--accent);">${it.id} · ${it.name}</h3>
+          <div class="cue" style="margin-bottom:10px;">秒认关键词：${it.cue}</div>
+          <ul class="points">${it.official.map(p => `<li>${p}</li>`).join("")}</ul>
+          <div class="extra" style="margin-top:8px;"><strong>PPT 补充（${it.source}）：</strong>${it.extra}</div>
+        </div>
+        <div class="quiz-actions">
+          <button class="btn" onclick="stepQuiz(-1)">← 上一题</button>
+          <button class="btn btn-warn" onclick="markQuiz(false)">★ 记入错题本并下一题</button>
+          <button class="btn btn-ok" onclick="markQuiz(true)">✓ 已掌握并下一题 →</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+window.selectQuizImg = function(i) { qImgIdx = i; renderQuiz(); };
+window.revealQuiz = function() { qRevealed = true; renderQuiz(); };
+window.stepQuiz = function(delta) {
+  qIdx = (qIdx + delta + qQueue.length) % qQueue.length;
+  qRevealed = false; qImgIdx = 0; renderQuiz();
+};
+window.markQuiz = function(ok) {
+  const it = qQueue[qIdx];
+  state.mastered[it.id] = ok;
+  state.wrong[it.id] = !ok;
+  saveState(); renderBrowse();
+  stepQuiz(1);
+};
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("panel-quiz").classList.contains("active")) return;
+  if (e.code === "Space") { e.preventDefault(); if (!qRevealed) revealQuiz(); }
+  if (e.key === "ArrowRight") stepQuiz(1);
+  if (e.key === "ArrowLeft") stepQuiz(-1);
+});
+
+// TAB 3: Compare
+function renderCompare() {
+  const el = document.getElementById("panel-compare");
+  el.innerHTML = DATA.comparisons.map(c => `
+    <div class="cmp-card">
+      <h3>${c.title}</h3>
+      <div class="cmp-imgs">
+        <figure class="cmp-fig" onclick="openLightbox('${c.left.img}', '${c.left.name}')">
+          <img src="${c.left.img}" alt="${c.left.name}" loading="lazy" />
+          <figcaption>${c.left.name}（点击放大）</figcaption>
+        </figure>
+        <figure class="cmp-fig" onclick="openLightbox('${c.right.img}', '${c.right.name}')">
+          <img src="${c.right.img}" alt="${c.right.name}" loading="lazy" />
+          <figcaption>${c.right.name}（点击放大）</figcaption>
+        </figure>
+      </div>
+      <table class="cmp-table">
+        <thead><tr><th>比较维度</th><th>${c.left.name}</th><th>${c.right.name}</th></tr></thead>
+        <tbody>
+          ${c.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `).join("");
+}
+
+// TAB 4: QA
+function renderQA() {
+  const el = document.getElementById("qaContainer");
+  el.innerHTML = DATA.qa.map((q, i) => `
+    <div class="qa-card" id="qa-${i}">
+      <div class="qa-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>${i+1}. ${q.q}</span>
+        <span style="color:var(--accent);font-size:.84rem;white-space:nowrap;">点击展开/收起</span>
+      </div>
+      <div class="qa-src">来源：${q.source}</div>
+      <div class="qa-a">
+        <ul class="points">${q.a.map(line => `<li>${line}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `).join("");
+}
+let allQAOpen = false;
+document.getElementById("btnToggleAllQA").addEventListener("click", () => {
+  allQAOpen = !allQAOpen;
+  document.querySelectorAll(".qa-card").forEach(c => c.classList.toggle("open", allQAOpen));
+});
+
+document.getElementById("btnResetProgress").addEventListener("click", () => {
+  if (!confirm("确定清空本机保存的已掌握与错题本记录吗？")) return;
+  state = { mastered: {}, wrong: {} };
+  saveState(); renderBrowse();
+});
+
+// Init
+updateStats();
+renderBrowse();
+buildQuizQueue(false);
+renderCompare();
+renderQA();
+</script>
+</body>
+</html>
